@@ -3,6 +3,13 @@ import { runSource, startRuntime } from "./engine.js";
 let runtime;
 let running = false;
 
+// Pinned Pyodide exposes its actual Emscripten heap. If a future release
+// does not, leave the metric unreported rather than estimating browser memory.
+function memoryBytes() {
+  const size = runtime?._module?.HEAPU8?.buffer?.byteLength;
+  return Number.isSafeInteger(size) && size >= 0 ? size : null;
+}
+
 async function prepareRuntime() {
   // Pyodide 314's instantiateWasm hook logs some load failures without
   // rejecting loadPyodide(). Race explicit worker-local fetch failures so a
@@ -32,8 +39,8 @@ self.onmessage = async ({ data: { source, type } }) => {
       self.postMessage({ type: "status", stage:"loading", text: "Loading the PyTorch runtime…" });
       runtime = await prepareRuntime();
     }
-    if(type === "prepare"){self.postMessage({type:"ready"});return;}
-    self.postMessage({ type: "status", stage:"running", text: "Running Python…" });
+    if(type === "prepare"){self.postMessage({type:"ready",wasmBytes:memoryBytes()});return;}
+    self.postMessage({ type: "status", stage:"running", text: "Running Python…", wasmBytes:memoryBytes() });
     let sent = 0;
     const limit = 18000;
     const output = {
@@ -46,9 +53,9 @@ self.onmessage = async ({ data: { source, type } }) => {
     runtime.setStdout(output);
     runtime.setStderr(output);
     await runSource(runtime, source);
-    self.postMessage({ type: "done" });
+    self.postMessage({ type: "done", wasmBytes:memoryBytes() });
   } catch (error) {
-    self.postMessage({ type: "error", text: error.message, startup: !runtime });
+    self.postMessage({ type: "error", text: error.message, startup: !runtime, wasmBytes:memoryBytes() });
   } finally {
     running = false;
   }

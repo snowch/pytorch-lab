@@ -1,7 +1,7 @@
 import { lessons, modules } from "./course.js";
 import { clearCurve, showCurve, snapshotCurve, restoreCurve } from "./chart.js";
 
-import {execute,stopRunner,runnerBusy,runnerIdentity,runtimeRecovery} from './course-controls.mjs';
+import {execute,stopRunner,runnerBusy,runnerIdentity,runtimeRecovery,closeRunnerControls} from './course-controls.mjs';
 import {restoreReadingState} from './experiment-state.mjs';
 import {references} from './references.mjs';
 import {materialSymbol} from './material-symbols.mjs';
@@ -130,7 +130,7 @@ function setPager(id, lesson, label) {
 }
 function setOutline(open){get('outline').hidden=!open;get('course-toggle').setAttribute('aria-expanded',String(open));}
 get('course-toggle').onclick=()=>setOutline(get('outline').hidden);
-document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!get('outline').hidden&&!document.querySelector('dialog:modal')){setOutline(false);get('course-toggle').focus();}});
+document.addEventListener('keydown',event=>{if(!event.defaultPrevented&&event.key==='Escape'&&!get('outline').hidden&&!document.querySelector('dialog:modal')){setOutline(false);get('course-toggle').focus();}});
 function resultSnapshot(){return {text:output.textContent,status:status.textContent,kind:status.className,curve:snapshotCurve()};}
 function restoreResult(saved){clearCurve();if(saved){output.textContent=saved.text;outputLength=saved.text.length;status.textContent=saved.status;status.className=saved.kind;restoreCurve(saved.curve);}}
 function saveResult(){save(current.id+'/result',JSON.stringify(resultSnapshot()));}
@@ -147,6 +147,7 @@ async function getDownload(id, extension) {
 async function selectLesson(lesson, { focus = false } = {}) {
   const home=!new URL(location.href).searchParams.has('lesson');
   if (lesson === current && starter !== undefined && home === showingHome) return;
+  closeRunnerControls();
   showingHome=home;
   const selection = ++loadId;
   if (busy) dismissWorker();

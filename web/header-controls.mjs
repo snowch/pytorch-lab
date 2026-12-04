@@ -30,6 +30,10 @@ const symbols = {
     viewBox: "0 0 24 24",
     body: '<path d="M5 10h14v4H5z"/>',
   },
+  runner_neutral: {
+    viewBox: "0 0 24 24",
+    body: '<circle cx="12" cy="12" r="4.8"/>',
+  },
   unavailable: {
     viewBox: "0 0 24 24",
     body: '<path d="M10 3h4v12h-4zm0 15h4v4h-4z"/>',
@@ -52,8 +56,8 @@ const set = (node, name, value) => {
 // Match the Pico lab geometry and semantic colours. Only the runtime
 // owner sets the state; the header never derives it from a result string.
 const badgeIcons = {ready:"check",busy:"activity",neutral:"neutral",unavailable:"unavailable",paused:"pause"};
-function badge(state) {
-  return badgeIcons[state] ? `<span class="lab-header-badge" data-badge="${state}">${icon(badgeIcons[state])}</span>` : "";
+function badge(state, runner = false) {
+  return badgeIcons[state] ? `<span class="lab-header-badge" data-badge="${state}">${icon(runner && state === 'neutral' ? 'runner_neutral' : badgeIcons[state])}</span>` : "";
 }
 
 /** Decorate existing controls; their handlers, storage and verified state stay native. */
@@ -224,7 +228,7 @@ export function mountHeaderControls({ statusOnly = false } = {}) {
     }
     if (visual.dataset.state !== state) {
       visual.dataset.state = state;
-      visual.innerHTML = icon("terminal") + badge(state);
+      visual.innerHTML = icon("terminal") + badge(state, true);
     }
   }
   function render() {
