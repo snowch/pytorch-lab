@@ -17,3 +17,20 @@ The shared [course design guide](https://github.com/snowch/cuda-python-lab/blob/
 records this rule. Validation covers the built header at 320, 390, 820 and 1440px
 in both themes, keyboard focus, modal opening/Escape, persistence and project-local
 asset requests. Functional checks do not establish learning effectiveness.
+
+## Code runner panel consistency
+
+UX review: the compact, header-anchored runner panel follows the CUDA Python
+reference. It retains a labelled 48px header action, semantic badge, keyboard
+focus, Escape and light-dismiss without a blocking overlay; the first-use
+and recovery dialogs remain modal. The panel uses measured WASM allocation
+and successful run duration only, maintains the current idle preference, and
+fits narrow/short viewports with internal scrolling. Reviewed desktop light
+and 390px dark screenshots plus independent 320/390/820/1440px light/dark
+controls, geometry, toggle and keyboard checks.
+
+Learning-design review: the same real CPU PyTorch runner, first-use consent,
+saved code/predictions/results/plots, example progression and recovery remain.
+Explicit Start prepares without executing learner code; freeing memory does
+not discard results. All 26 examples passed real WebAssembly execution
+(`npm run check`). Opening the stopped panel makes no runtime requests.
