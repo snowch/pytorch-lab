@@ -18,7 +18,8 @@
     <div class="wrap header-inner">
       <a class="brand" href="./" aria-label="PyTorch Lab home"><span class="brand-icon" aria-hidden="true">[ ]</span> PyTorch Lab</a>
       <nav class="header-links" aria-label="Site controls">
-        <button id="code-runner-open" type="button" aria-haspopup="dialog">Code runner <span id="runner-summary">Stopped</span></button>
+        <button id="code-runner-open" type="button" aria-haspopup="dialog" aria-describedby="runner-summary" data-runner-state="neutral">Code runner</button>
+        <span id="runner-summary" class="sr-only" role="status" aria-label="Code runner status">Stopped</span>
         <!-- app-status-control -->
         <button id="theme" type="button">Dark theme</button>
       </nav>
