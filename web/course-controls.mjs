@@ -22,13 +22,18 @@ let panelReturnFocus=button;
 function fitPanel(){
  if(!opened())return;
  const anchor=button.getBoundingClientRect(),height=window.visualViewport?.height??innerHeight;
- dialog.style.top=Math.min(anchor.bottom+8,Math.max(8,height-dialog.offsetHeight-8))+'px';
+ dialog.style.top=Math.max(8,Math.min(anchor.bottom+8,Math.max(8,height-dialog.offsetHeight-8)))+'px';
  dialog.style.left=Math.max(8,Math.min(anchor.right-dialog.offsetWidth,innerWidth-dialog.offsetWidth-8))+'px';
 }
 export function closeRunnerControls(restore=false){
  if(opened()){if(nativePopover)dialog.hidePopover();else dialog.hidden=true;}
  button.setAttribute('aria-expanded','false');
- if(restore)(panelReturnFocus?.isConnected&&!panelReturnFocus.closest('[hidden]')?panelReturnFocus:button).focus({preventScroll:true});
+ if(restore){
+  const target=panelReturnFocus?.isConnected&&!panelReturnFocus.closest('[hidden]')?panelReturnFocus:button;
+  const rect=target.getBoundingClientRect();
+  if(rect.top<0||rect.bottom>innerHeight||rect.left<0||rect.right>innerWidth)target.scrollIntoView({block:'nearest',inline:'nearest'});
+  target.focus({preventScroll:true});
+ }
 }
 function openRunnerControls(){
  if(opened())return;

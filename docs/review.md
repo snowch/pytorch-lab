@@ -27,7 +27,9 @@ and recovery dialogs remain modal. The panel uses measured WASM allocation
 and successful run duration only, maintains the current idle preference, and
 fits narrow/short viewports with internal scrolling. Reviewed desktop light
 and 390px dark screenshots plus independent 320/390/820/1440px light/dark
-controls, geometry, toggle and keyboard checks.
+controls, geometry, toggle and keyboard checks. Scrolling beyond the header
+keeps the non-modal panel in view; Escape restores visible focus, SPA lesson
+changes close the panel, and replacing lifecycle controls transfers focus.
 
 Learning-design review: the same real CPU PyTorch runner, first-use consent,
 saved code/predictions/results/plots, example progression and recovery remain.
