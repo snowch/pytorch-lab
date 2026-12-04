@@ -12,34 +12,34 @@ document.body.append(dialog);
 const intro=document.createElement('dialog');intro.id='runner-intro';intro.setAttribute('aria-labelledby','runner-intro-title');intro.innerHTML='<h2 id="runner-intro-title">Code runs on your device</h2><p>PyTorch and your Python program use this device’s CPU and memory. The runner stays ready between lessons to make later runs faster.</p><p data-time></p><p>Use <strong>Code runner</strong> in the header to change the time or free memory sooner. Your code, predictions, results and plots are kept.</p><button type="button" class="primary" data-back>Continue run</button><button type="button" data-settings>Runner settings</button>';document.body.append(intro);
 const recovery=mountRuntimeRecovery({save:saveReadingState,beforeOpen(){const focus=intro.open?origin:dialog.open?button:document.activeElement;if(intro.open)intro.close('cancel');if(dialog.open)dialog.close();return focus;},runLabel:'Run code'});
 export const runtimeRecovery=recovery;
-function state(value){phase=value;window.dispatchEvent(new CustomEvent('code-runner-state',{detail:value}));summary.textContent=value;dialog.querySelector('[data-state]').textContent=value;dialog.querySelector('[data-start]').hidden=!!worker;dialog.querySelector('[data-stop]').hidden=!worker;}
+function state(value,availability){phase=value;button.dataset.runnerState=availability;if(summary.textContent!==value)summary.textContent=value;window.dispatchEvent(new CustomEvent('code-runner-state',{detail:value}));dialog.querySelector('[data-state]').textContent=value;dialog.querySelector('[data-start]').hidden=!!worker;dialog.querySelector('[data-stop]').hidden=!worker;}
 function touch(){lastUsed=Date.now();clearTimeout(expiry);if(worker&&!pending)expiry=setTimeout(checkIdle,minutes*60000);}
 function checkIdle(){if(worker&&!pending&&Date.now()-lastUsed>=minutes*60000)stopRunner('Stopped after inactivity');else if(worker&&!pending)expiry=setTimeout(checkIdle,Math.max(10,minutes*60000-(Date.now()-lastUsed)));}
 export function stopRunner(message='Stopped'){
  if(intro.open)intro.close('cancel');
- const job=pending;pending=null;generation++;clearTimeout(expiry);if(job)clearTimeout(job.timer);worker?.terminate();worker=null;state(message);job?.callback({type:'cancelled',message});
+ const job=pending;pending=null;generation++;clearTimeout(expiry);if(job)clearTimeout(job.timer);worker?.terminate();worker=null;state(message,'neutral');job?.callback({type:'cancelled',message});
 }
-function failure(data){const job=pending;pending=null;clearTimeout(job?.timer);worker?.terminate();worker=null;state('Could not start');job?.callback(data);recovery.open();}
+function failure(data){const job=pending;pending=null;clearTimeout(job?.timer);clearTimeout(expiry);worker?.terminate();worker=null;generation++;state('Could not start','unavailable');job?.callback(data);recovery.open();}
 function createWorker(){
- if(worker)return;worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
- worker.onerror=event=>{event.preventDefault();failure({type:'error',startup:true,message:event.message||'PyTorch worker could not start.'});};
- worker.onmessage=({data})=>{
-  const job=pending;if(!job)return;
+ if(worker)return;const activeWorker=worker=new Worker(new URL('./worker.js',import.meta.url),{type:'module'});
+ activeWorker.onerror=event=>{event.preventDefault();if(worker!==activeWorker)return;failure({type:'error',startup:true,text:event.message||'PyTorch worker could not start.'});};
+ activeWorker.onmessage=({data})=>{
+  if(worker!==activeWorker)return;const job=pending;if(!job)return;
   if(data.type==='status'){
-   state(data.stage==='loading'?'Starting':'Running');
+   state(data.stage==='loading'?'Starting':'Running','busy');
    if(data.stage==='running'){clearTimeout(job.timer);job.timer=setTimeout(()=>stopRunner('Run stopped after two minutes.'),120000);}
    job.callback(data);return;
   }
   if(data.type==='output'){job.callback(data);return;}
   if(data.startup||data.runtimeLoad){failure(data);return;}
-  pending=null;clearTimeout(job.timer);state('Ready');touch();job.callback(data);
+  pending=null;clearTimeout(job.timer);state('Ready','ready');touch();job.callback(data);
  };
 }
 function begin(data,callback){
  if(pending)throw Error('Another program is running. Stop it before starting another run.');
- clearTimeout(expiry);createWorker();state('Starting');
+ clearTimeout(expiry);const next=worker?'Running':'Starting';
  pending={callback,timer:setTimeout(()=>failure({type:'error',startup:true,text:'Startup did not finish within two minutes. Check your connection and retry.'}),120000)};
- worker.postMessage(data);
+ try{createWorker();state(next,'busy');worker.postMessage(data);}catch(error){failure({type:'error',startup:true,text:error.message});}
 }
 export async function execute(data,callback){
 
