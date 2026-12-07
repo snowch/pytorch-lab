@@ -1,5 +1,6 @@
 import { cp, mkdir, readFile, writeFile, rm } from "node:fs/promises";
 import { lessons, modules } from "../web/course.js";
+import {renderPlannedOutline} from "../web/planned-course.mjs";
 import { customWheels, packages, stageRuntime } from "./runtime-assets.mjs";
 
 import {execFileSync} from "node:child_process";
@@ -51,7 +52,7 @@ const outline = modules.map(module => `<section><h2>${module.title}</h2><ul>${
   module.lessons.map(lesson => `<li><a href="?lesson=${lesson.id}">${lesson.title}</a> · <a href="./downloads/${lesson.id}.py">Python</a> · <a href="./downloads/${lesson.id}.ipynb">Notebook</a></li>`).join("")
 }</ul></section>`).join("");
 const page = await readFile("web/index.html", "utf8");
-await writeFile(`${output}/index.html`, page.replace("<!-- COURSE_OUTLINE -->", outline));
+await writeFile(`${output}/index.html`, page.replace("<!-- COURSE_OUTLINE -->", outline).replace("<!-- PLANNED_OUTLINE -->",renderPlannedOutline()).replace("<!-- NOSCRIPT_PLANNED_OUTLINE -->",renderPlannedOutline("noscript-planned-")));
 await writeFile(`${output}/runtime-config.js`, `export const packages = ${JSON.stringify(packages)};\nexport const customWheels = ${JSON.stringify(customWheels)};\n`);
 console.log(`Built ${lessons.length} lessons, Python scripts, and notebooks in ${output}/`);
 
