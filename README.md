@@ -14,6 +14,23 @@ working Python example with checks, a variation, and a worked explanation.
 | Devices and performance | CPU/CUDA placement, synchronized timings, native CPU profiling |
 | Capstone projects | Synthetic nonlinear classification and held-out next-token prediction |
 
+## Planned part: Distributed ML
+
+Nine planned lessons are listed separately in the course outline. The existing
+26 runnable lessons and completion count are unchanged.
+
+| Chapter | Planned lessons |
+| --- | --- |
+| Distributed training foundations | Launch ranks with torchrun; communicate with collectives; train with DistributedDataParallel; split data, evaluate and checkpoint |
+| Scale models and inference | Shard parameters and optimizer state; partition tensor computation; partition an inference pipeline; profile and choose a distributed strategy; distributed ML capstone |
+
+See [implementation issue #10](https://github.com/snowch/pytorch-lab/issues/10) for
+the native CPU/Gloo and GPU/NCCL requirements and verification plan. The browser's
+current CPU runtime does not provide actual distributed ranks or GPU execution.
+[CUDA Python Lab](https://snowch.github.io/cuda-python-lab/) teaches the underlying
+GPU mechanisms; [GPU Infrastructure Lab](https://snowch.github.io/gpu-infrastructure-lab/)
+will teach cluster operations and diagnosis.
+
 ## Run the exercises
 
 The workbench runs real PyTorch in a Web Worker with an experimental downstream
